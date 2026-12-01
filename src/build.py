@@ -228,7 +228,7 @@ def contact_links(sep=" · "):
 
 PAGES = []
 def page(fn, title, desc, body, active="", head_extra="", scripts=""):
-    full = f"{SITE['brand']} — Hoymiles HiOne and HiBattery home storage in the Philippines" if fn == "index.html" else f"{title} — {SITE['brand']}"
+    full = f"{SITE['brand']} — Hoymiles HiBattery home storage in the Philippines" if fn == "index.html" else f"{title} — {SITE['brand']}"
     url = SITE["url"] + "/" + ("" if fn == "index.html" else fn.replace(".html", ""))
     draft = ('<div class="draft">' + ("Design preview · sample brand" if PREVIEW else "Draft — not yet live") + '</div>') if SITE["draft_banner"] else ""
     doc = f'''<!DOCTYPE html>
@@ -267,25 +267,12 @@ def page(fn, title, desc, body, active="", head_extra="", scripts=""):
 def build_home():
     systems = SYSTEMS
 
-    fams = [("hione", "hione-inverter", "All-in-one home energy system", "HiOne",
-             "Inverter, battery and whole-home backup in one slim, stackable unit — for family homes that want everything covered.",
-             [("Power", "8–12 kW"), ("Storage", "8–64 kWh"), ("Backup", "0 ms")], PROD["hione-inverter"]["price"]),
-            ("hibattery", "hibattery-inverter", "Plug-and-play storage", "HiBattery",
-             "Stackable LFP storage that plugs in beside new or existing solar. No rewiring, automatic backup.",
-             [("Storage", "4.02–16 kWh"), ("Solar input", "up to 4 kW"), ("Rating", "IP66")], PROD["hibattery-battery"]["price"])]
-    fam_html = "".join(f'''
-      <a href="{cat}.html">
-        <div class="fam__img{" fam__img--product" if not pid.startswith("photo-") else ""}"><img src="{img(pid)}" alt="Hoymiles {name}" loading="lazy"></div>
-        <div class="fam__body"><span class="fam__kicker">{kick}</span><h3>{name}</h3><p>{desc}</p>
-          <dl>{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in specs)}</dl>
-          <div class="fam__foot"><b><small>from</small>{peso(price)}</b><span class="link">Explore {name} {CHEV}</span></div></div>
-      </a>''' for cat, pid, kick, name, desc, specs, price in fams)
 
 
     pillars = "".join(f'<article class="pillar"><div class="pillar__icon">{SVG[k]}</div><h3>{t}</h3><p>{d}</p></article>' for k, t, d in SELLER["pillars"])
     sample = '<span class="install__sample">Sample photo</span>' if PREVIEW else ""
     installs = "".join(f'<figure class="install"><img src="{img(k)}" alt="" loading="lazy">{sample}<figcaption><b>{E(t)}</b><span>{SVG["pin"]}{E(loc)}</span></figcaption></figure>' for k, t, loc in SELLER["installs"])
-    stats = SELLER["stats"] if SELLER.get("ready") else [("0 ms", "HiOne backup switchover"), ("8–64 kWh", "HiOne storage per inverter"), ("190+", "Countries with Hoymiles systems"), ("Since 2012", "Hoymiles, listed in Shanghai")]
+    stats = SELLER["stats"] if SELLER.get("ready") else [("4.02–16 kWh", "Stackable HiBattery storage"), ("4 kW", "Solar input on the HiBattery Inverter"), ("190+", "Countries with Hoymiles systems"), ("Since 2012", "Hoymiles, listed in Shanghai")]
     proof = "".join(f"<div><strong>{E(a)}</strong><span>{E(b)}</span></div>" for a, b in stats)
     qt, qw = SELLER["quote"]
 
@@ -307,29 +294,21 @@ def build_home():
 <section class="hero4">
   <img src="{img("photo-family-home")}" alt="A family outside their solar-powered home" fetchpriority="high">
   <div class="hero4__in">
-    <span class="eyebrow">Hoymiles HiOne &amp; HiBattery · Philippines</span>
+    <span class="eyebrow">Hoymiles HiBattery · Philippines</span>
     <h1>Reliable power for Filipino homes.</h1>
     <p>Solar and battery storage that lowers your bill by day and keeps your home running through every brownout.</p>
-    <div class="hero4__cta"><a class="btn btn--green" href="#systems">Find your system {CHEV}</a><a class="btn btn--light" href="quote.html">Request a quote</a></div>
+    <div class="hero4__cta"><a class="btn btn--green" href="#prices">See products &amp; prices {CHEV}</a><a class="btn btn--light" href="quote.html">Request a quote</a></div>
   </div>
 </section>
 <div class="proof">{proof}</div>
 
-<section class="sec" id="systems">
-  <div class="shell">
-    <div class="sec__head sec__head--row"><div><span class="eyebrow">Product families</span><h2>Two ways to store your solar</h2>
-      <p class="lead">Start small with plug-in storage, or cover the whole house with an all-in-one system.</p></div>
-      <a class="btn" href="products.html">All products {CHEV}</a></div>
-    <div class="fam">{fam_html}</div>
-  </div>
-</section>
 
 <section class="sec sec--soft" id="prices">
   <div class="shell">
-    <div class="sec__head sec__head--row"><div><span class="eyebrow">Products &amp; prices</span><h2>Four products. Clear prices.</h2>
+    <div class="sec__head sec__head--row"><div><span class="eyebrow">Products &amp; prices</span><h2>Three products. Clear prices.</h2>
       <p class="lead">Unit prices in pesos. Panels and installation are quoted after a short call or site check.</p></div>
       <a class="btn" href="quote.html">Request a quote {CHEV}</a></div>
-    <div class="products products--four">{"".join(card(PROD[x]) for x in FEATURED)}</div>
+    <div class="products products--three">{"".join(card(PROD[x]) for x in FEATURED)}</div>
   </div>
 </section>
 
@@ -381,7 +360,7 @@ def build_home():
 </section>
 {nextstep("Talk to a solar specialist", "Send your bill and what you want to keep running. We will recommend a system and quote it, installation included.")}'''
     js = (f'<script>window.HM_SYSTEMS={json.dumps(systems)};window.HM_RATE={CALC["meralco_rate"]};window.HM_SUN={CALC["sun_hours"]};</script>\n')
-    page("index.html", "Home", "Hoymiles HiOne all-in-one systems and HiBattery plug-in storage, supplied and installed in the Philippines.", body, scripts=js)
+    page("index.html", "Home", "Hoymiles HiBattery plug-in storage, supplied and installed in the Philippines.", body, scripts=js)
 
 def news_card(n, pic=None):
     d = date.fromisoformat(n["date"]).strftime("%B %d, %Y")
@@ -628,7 +607,7 @@ def build_quote():
 </form>
 </div>
 </section>'''
-    page("quote.html", "Request a quote", "Request a quote for Hoymiles HiOne and HiBattery systems in the Philippines.", body)
+    page("quote.html", "Request a quote", "Request a quote for Hoymiles HiBattery systems in the Philippines.", body)
 
 # =========================================================== COMPANY PAGES
 def build_about():
@@ -640,7 +619,7 @@ def build_about():
 <h2 class="display" style="margin-bottom:1.2rem">Who we are</h2>
 <!-- EDIT: your story. -->
 <p>{E(brand_name())} {"is a sample brand used for this design preview." if PREVIEW else "is an authorized seller of Hoymiles products in the Philippines."} We bring in the equipment, design and install the system, and stay reachable after the sale — which matters more than the spec sheet when a system is going onto your roof.</p>
-<p>Hoymiles was founded in 2012 and makes solar and storage technology installed in more than 190 countries and regions. We focus on two of its home ranges: HiBattery plug-in storage and the HiOne all-in-one system.</p>
+<p>Hoymiles was founded in 2012 and makes solar and storage technology installed in more than 190 countries and regions. We focus on its HiBattery plug-in home storage.</p>
 <p>Brownouts are routine here and electricity rates are among the highest in the region. Solar answers the bill; storage answers the outage. Send your details through the quote form and one of our team will call you the same day.</p>
 </div>
 <dl class="facts">
@@ -650,12 +629,12 @@ def build_about():
 </dl>
 </div>
 </section>''' + nextstep("Talk to us", "Same-day callback, nationwide delivery, and installation arranged where it is needed.")
-    page("about.html", "About us", f"{SITE['company']} supplies, installs and supports Hoymiles HiOne and HiBattery systems in the Philippines.", body)
+    page("about.html", "About us", f"{brand_name()} supplies, installs and supports Hoymiles HiBattery systems in the Philippines.", body)
 
 def build_dealers():
     perks = [("tag", "Official dealer pricing", "Buy at dealer rates, so there is a margin on every system you sell."),
              ("bolt", "Exclusive dealer discounts", "Promotions run for dealers that are not offered to the public."),
-             ("grid", "Product knowledge training", "Learn the range properly: HiBattery, HiOne and how to size them."),
+             ("grid", "Product knowledge training", "Learn the HiBattery range properly and how to size it."),
              ("bars", "Design and sales training", "Size a system from a bill and take a customer from enquiry to order."),
              ("tool", "Technical support", "Our team backs you on design, commissioning and after-sales concerns."),
              ("app", "Marketing materials", "Official Hoymiles photography and promotional material to sell with."),
@@ -772,7 +751,7 @@ def build_faq():
         {"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in FAQ]}
     body = banner("FAQ", "Microinverters, brownout backup, net metering and warranty — the questions we get most.", (None, "FAQ")) + f'''
 <section class="sec"><div class="shell"><div class="faq">{items}</div></div></section>''' + nextstep("Still have a question?", "Send us a message and we will get back to you the same day.", "quote.html?topic=question", "Send a message")
-    page("faq.html", "FAQ", "Answers about Hoymiles HiOne and HiBattery, brownout backup and net metering in the Philippines.", body, "faq.html",
+    page("faq.html", "FAQ", "Answers about Hoymiles HiBattery, brownout backup and net metering in the Philippines.", body, "faq.html",
          head_extra=f'\n<script type="application/ld+json">{json.dumps(ld)}</script>')
 
 def build_404():

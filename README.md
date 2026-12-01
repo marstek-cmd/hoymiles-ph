@@ -23,7 +23,7 @@ Open `site/index.html` in your browser. All photos and the logo are in `site/ima
     python3 build.py
 
 ## Product range
-Four products: HiBattery Inverter (₱125,000), HiBattery (₱120,000), HiOne Inverter
+Three products: HiBattery Inverter (₱135,000), HiBattery (Stack) (₱120,000) and HiBattery AC Couple (₱125,000).
 (8 / 10 / 12 kW: ₱110,000 / ₱130,000 / ₱150,000) and HiOne Battery (8 kWh, ₱120,000).
 Prices as of 26 Nov 2026. Edit PRODUCTS in data.py; the calculator's HiOne set-ups are SYSTEMS.
 

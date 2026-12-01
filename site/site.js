@@ -319,7 +319,7 @@
 
   // Filled in by build.py from data.py
   var SYSTEMS = window.HM_SYSTEMS || [];
-  var AC_BATT = window.HM_ACBATT || { slug:'hibattery-battery', name:'HiBattery', price:120000, kwh:4.02 };
+  var AC_BATT = window.HM_ACBATT || { slug:'hibattery-ac', name:'HiBattery AC Couple', price:125000, kwh:4.02 };
 
   function pickPackage(dailyKwh) {
     // the smallest package whose panels cover the daily use; fall back to the largest
@@ -385,7 +385,7 @@
     } else if (setup === 'battery') {
       sys = SYSTEMS[0]; saving = 0;
       steps.push('You already have storage, but with no panels and a flat residential tariff there is no cheap window to charge it from.');
-      steps.push('Adding panels is what turns that battery into bill savings, so the closest fit is a HiOne system paired with panels.');
+      steps.push('Adding panels is what turns that battery into bill savings, so the closest fit is a HiBattery Inverter paired with panels.');
       caveat = 'Honest answer: panels are the missing piece here, not more storage.';
     } else if (setup === 'solar') {
       var produced = kwp * sun * WEATHER;
@@ -415,7 +415,7 @@
         steps.push('This set-up has no battery, so surplus is exported. We have not counted any net-metering credit.');
       }
       steps.push('That is ' + offset.toFixed(1) + ' kWh × ₱' + rate.toFixed(2) + ' × 30 days = ' + peso(saving) + ' a month.');
-      caveat = 'An estimate from an average bill, not a survey: real yield depends on roof direction, shading and your usage pattern. The price shown is the HiOne equipment only; panels and installation are quoted separately, so payback is not shown.';
+      caveat = 'An estimate from an average bill, not a survey: real yield depends on roof direction, shading and your usage pattern. The price shown is the HiBattery equipment only; panels and installation are quoted separately, so payback is not shown.';
     }
 
     var capped = Math.min(saving, bill * 0.85);
@@ -434,7 +434,7 @@
       '<p class="calc__label">Closest fit</p>' +
       '<h2>' + sys.name + ' — ' + peso(sys.price) + (setup === 'none' || setup === 'battery' ? ' <small>equipment only</small>' : '') + '</h2>' +
       '<p>Based on ' + dailyKwh.toFixed(1) + ' kWh a day' + (setup === 'solar' ? ' and your existing array.' : '.') + '</p>' +
-      '<a class="btn btn--green" href="' + sys.slug + '.html">See the ' + (sys.slug === AC_BATT.slug ? AC_BATT.name : 'HiOne Inverter') + '</a> ' +
+      '<a class="btn btn--green" href="' + sys.slug + '.html">See the ' + (sys.slug === AC_BATT.slug ? AC_BATT.name : 'HiBattery Inverter') + '</a> ' +
       '<a class="btn" href="quote.html?product=' + sys.slug + '">Request a quote</a>';
     $('o-working').innerHTML = steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
     $('o-caveat').textContent = caveat;
