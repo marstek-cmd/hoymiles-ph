@@ -409,28 +409,54 @@ def build_product(p):
     related = [x for x in in_cat(p["cat"]) if x["id"] != p["id"]][:4]
     u = img(p["id"])
     pic = f'<img src="{u}" alt="Hoymiles {E(p["name"])}">' if u else '<span class="muted">Photo coming soon</span>'
+    def addon_card(a):
+        return f'''<a class="xaddon" href="{a["id"]}.html"><div class="xaddon__img"><img src="{img(a["id"])}" alt="Hoymiles {E(a["name"])}" loading="lazy"></div>
+      <div class="xaddon__b"><span class="xfit__k">Add more storage</span><h3>{E(a["name"])}</h3><p>{E(a["subtitle"])}</p>
+      <div class="xfit__f"><b>{peso(a["price"])}</b><span class="link">See the {E(a["name"])} {CHEV}</span></div></div></a>'''
     addon_html = f'''
-<section class="sec sec--soft" id="system">
-  <div class="shell"><div class="sec__head center"><h2>Complete the System</h2><p class="lead">The parts most people add to the {E(p["name"])}.</p></div>
-  <div class="products products--four">{"".join(card(a) for a in addons)}</div></div>
+<section class="xsec xsec--light" id="system">
+  <div class="shell"><div class="xhead"><h2>Complete the system</h2><p>What most people add to the {E(p["name"])}.</p></div>
+  {"".join(addon_card(a) for a in addons)}</div>
 </section>''' if addons else ""
     rel_html = f'''
 <section class="sec">
   <div class="shell"><div class="sec__head center"><h2>Related Products</h2></div>
   <div class="products products--four">{"".join(card(a) for a in related)}</div></div>
 </section>''' if related else ""
+    inv = PROD["hibattery-inverter"]; stk = PROD["hibattery-stack"]
+    pills = "".join(f'<div><b>{E(v)}</b><span>{E(k)}</span></div>' for v, k in p.get("pills", []))
+    keys = "".join(f'<div><b>{E(v)}</b><span>{E(k)}</span></div>' for v, k in p.get("keyspecs", []))
+    def tile(k, t, s, cls=""):
+        return f'<figure class="xt {cls}"><img src="{img("pd-" + k)}" alt="{E(t)}" loading="lazy"><figcaption><h3>{E(t)}</h3><p>{E(s)}</p></figcaption></figure>'
+    bms = "".join(tile(k, t, s) for k, t, s in [
+        ("f-climate", "Self-heating", "Smart battery heating keeps it working reliably when it is cold."),
+        ("f-bms", "Dual-MCU", "Two independent controllers guard against overcharge and over-discharge."),
+        ("f-balance", "BMS protection", "48 layers of protection against thermal runaway and fire risks."),
+        ("f-heat", "Cell balancing", "Intelligent balancing extends cycle life by up to 20%.")])
+    fire = "".join(tile(k, t, s) for k, t, s in [
+        ("f-pvheat", "PV input overheat protection", "Watches the solar connectors and cuts power if they overheat."),
+        ("f-extinguish", "Internal fire extinguisher", "A built-in extinguishing agent inside the battery casing."),
+        ("f-valve", "Pressure relief valve", "Releases pressure safely in the rare case of a cell fault.")])
+    steps = "".join(f'<figure class="xstep"><img src="{img("pd-" + k)}" alt="" loading="lazy"><figcaption><span>{n}</span>{E(t)}</figcaption></figure>' for n, k, t in [
+        ("01", "i-stack", "Stack the modules"), ("02", "i-pv", "Connect the solar panels"),
+        ("03", "i-plug", "Plug into a standard socket"), ("04", "i-power", "Power on with one tap")])
+    fit = "".join(f'''<a class="xfit" href="quote.html?product={pid}"><img src="{img("pd-" + k)}" alt="" loading="lazy">
+      <div class="xfit__b"><span class="xfit__k">{E(kick)}</span><h3>{E(t)}</h3><p>{E(s)}</p>
+      <div class="xfit__f"><b>{peso(pr)}</b><span class="link">Get a quote {CHEV}</span></div></div></a>''' for k, kick, t, s, pr, pid in [
+        ("s-living", "Essential living", "HiBattery Inverter · 4.02 kWh", "Keeps the fridge, lights, phone charging and Wi-Fi running through the night. Ideal for condos and 1–2 person homes.", inv["price"], "hibattery-inverter"),
+        ("s-family", "Family living", "HiBattery Inverter + 3 HiBattery (Stack) · 16.08 kWh", "Longer backup for the whole family: fridge, lights, electric fans, TV, Wi-Fi and CCTV through a brownout.", inv["price"] + 3 * stk["price"], "hibattery-stack")])
     body = f'''
-<section class="pdp-hero">
-  <div class="pdp-hero__in">
-    <div>
+<section class="xhero">
+  <div class="xhero__in">
+    <div class="xhero__txt">
+      <span class="xhero__eyebrow">{E(p["tagline"])}</span>
       <h1>{E(p["name"])}</h1>
-      <p class="pdp-hero__tag">{E(p["tagline"])}</p>
-      <div class="pdp-hero__desc"><p>{E(p["subtitle"])}</p>{about}</div>
-      {price_row(p, save=True)}
-      <p class="pdp__note">{E(p["note"])}</p>
+      <p class="xhero__sub">{E(p["subtitle"])}</p>
+      <div class="xpills">{pills}</div>
+      <div class="xhero__buy">{price_row(p, save=True)}<p class="pdp__note">{E(p["note"])}</p></div>
       <div class="pdp__actions">
         <a class="btn btn--green" href="quote.html?product={p["id"]}">Request a quote {CHEV}</a>
-        {f'<a class="btn" href="tel:{tel(SITE["phones"][0])}">Call {SITE["phones"][0]} {CHEV}</a>' if SITE["phones"] else f'<a class="btn" href="quote.html?topic=question">Ask a question {CHEV}</a>'}
+        {f'<a class="btn btn--ghost" href="tel:{tel(SITE["phones"][0])}">Call {SITE["phones"][0]} {CHEV}</a>' if SITE["phones"] else f'<a class="btn btn--ghost" href="quote.html?topic=question">Ask a question {CHEV}</a>'}
       </div>
       <div class="share"><span>Share</span>
         <a href="https://www.facebook.com/sharer/sharer.php?u={url}" target="_blank" rel="noopener" aria-label="Share on Facebook">{SVG["fb"]}</a>
@@ -439,36 +465,64 @@ def build_product(p):
         <button type="button" class="share__copy" data-copy="{url}">Copy link</button>
       </div>
     </div>
-    <div class="pdp-hero__img">{pic}</div>
+    <div class="xhero__img">{pic}</div>
   </div>
-  <div class="shell" style="position:relative;z-index:1;padding-bottom:1.2rem">{crumbs(("products.html", "Products"), (c["id"] + ".html", c["name"]), (None, p["name"]))}</div>
+  <div class="shell xhero__crumbs">{crumbs(("products.html", "Products"), (c["id"] + ".html", c["name"]), (None, p["name"]))}</div>
 </section>
-<div class="subnav"><div class="shell subnav__in"><a href="#features">Features</a><a href="#specs">Tech Specs</a><a href="#why">Why this one</a>{'<a href="#system">Complete the System</a>' if addons else ""}<a href="quote.html?product={p["id"]}">Get a Quote</a></div></div>
-<section class="sec" id="features">
+<div class="subnav"><div class="shell subnav__in"><a href="#safety">Safety</a><a href="#backup">Backup</a><a href="#install">Installation</a><a href="#fit">Find your fit</a><a href="#specs">Key specs</a><a href="quote.html?product={p["id"]}">Get a Quote</a></div></div>
+
+<section class="xsec xsec--dark" id="safety">
   <div class="shell">
-    <div class="sec__head center"><h2>Features</h2></div>
-    <div class="feats">{feats}</div>
-    <div class="cols2" style="margin-top:3rem">
-      <div class="prose"><h3 class="h3">About the {E(p["name"])}</h3>{more}</div>
-      <div><h3 class="h3">Installation &amp; connectivity</h3><ul class="ticks">{inst}</ul></div>
+    <div class="xhead"><h2>Safety, engineered beyond industry standards</h2><p>Cell-level safety: proven LFP prismatic cells with 314 Ah high capacity, a 10-year warranty and a 15+ year design life.</p></div>
+    <img class="xwide" src="{img("pd-f-cells")}" alt="LFP prismatic cells rated for 8,000+ cycles" loading="lazy">
+    <div class="xhead xhead--sub"><h2>Intelligent BMS protection</h2><p>48-layer protection, up to 20% longer life through active balancing, and intelligent all-climate control.</p></div>
+    <div class="xgrid xgrid--4">{bms}</div>
+    <div class="xhead xhead--sub"><h2>Fire safety system</h2><p>Several independent safeguards, built into every unit.</p></div>
+    <div class="xgrid xgrid--3">{fire}</div>
+  </div>
+</section>
+
+<section class="xsec xsec--light">
+  <div class="shell">
+    <div class="xhead"><h2>Built for any weather</h2><p>Premium cells and robust protection for reliable, safe operation in heat and heavy rain, designed to power your home for years.</p></div>
+    <div class="xgrid xgrid--2">
+      {tile("s-weather", "IP66 waterproof & dustproof", "Rated for indoor or outdoor installation, from −20 to 55 °C.", "xt--light")}
+      {tile("f-stack3", "Stackable by design", "Each module has its own DC/DC converter, so adding storage later is quick and keeps the system balanced.", "xt--light")}
     </div>
   </div>
 </section>
-<section class="specs-sec" id="specs">
+
+<section class="xsec xsec--dark" id="backup">
   <div class="shell">
-    <div class="sec__head center"><h2>Tech Specs</h2></div>
-    <div class="specs-panel">
-      <div class="specs-panel__img">{pic}</div>
-      <div>
-        <table class="spectable"><tbody><tr><th scope="row">Model</th><td>{E(p["model"])}</td></tr>{specs}</tbody></table>
-        <p class="sheet">Specifications summarised from Hoymiles’ published data. Ask us for the full spec sheet.</p>
-      </div>
+    <div class="xhead"><h2>Power for every situation</h2><p>Lower your bill on sunny days, keep the house running in a brownout, or go fully off-grid.</p></div>
+    <div class="xgrid xgrid--2">
+      {tile("s-fridge", "Home backup", "Switches over automatically when the grid goes down, so the fridge and your essentials keep running.", "xt--big")}
+      {tile("s-cabin", "Off-grid living", "Connect solar panels for a self-sufficient system: farms, rest houses, beach houses and remote properties.", "xt--big")}
     </div>
   </div>
 </section>
-<section class="sec" id="why">
-  <div class="shell"><div class="sec__head center"><h2>Why the {E(p["name"])}</h2></div><div class="feats">{whys}</div></div>
-</section>{addon_html}{rel_html}
+
+<section class="xsec xsec--light" id="install">
+  <div class="shell">
+    <div class="xhead"><h2>Plug &amp; play in four steps</h2><p>Simple enough to set up in an afternoon, and our installers can do it all for you.</p></div>
+    <div class="xsteps">{steps}</div>
+  </div>
+</section>
+
+<section class="xsec xsec--soft" id="fit">
+  <div class="shell">
+    <div class="xhead"><h2>Find your perfect fit</h2><p>Two common set-ups. Solar panels and installation are quoted separately.</p></div>
+    <div class="xgrid xgrid--2">{fit}</div>
+  </div>
+</section>
+
+<section class="xsec xsec--dark" id="specs">
+  <div class="shell">
+    <div class="xhead"><h2>Key specs</h2><p>{E(p["name"])}</p></div>
+    <div class="xkeys">{keys}</div>
+    <p class="xnote">Specifications from Hoymiles’ published data. Ask us for the full spec sheet.</p>
+  </div>
+</section>{addon_html}
 {nextstep()}'''
     ld = {"@context": "https://schema.org", "@type": "Product", "name": "Hoymiles " + p["name"], "brand": {"@type": "Brand", "name": "Hoymiles"},
           "model": p["model"], "description": p["subtitle"]}

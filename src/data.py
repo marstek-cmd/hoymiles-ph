@@ -75,6 +75,11 @@ PRODUCTS = [
         "install": ["Plug-and-play", "Optional smart meter for zero-export control", "Indoor or outdoor"],
         "why": [("All-in-one micro", "Solar input and storage in one."), ("Grows to 16 kWh", "Stackable."),
                 ("Weatherproof", "IP66."), ("Smart", "App and local control.")],
+        "pills": [("4 kW", "Solar input"), ("4–16 kWh", "Capacity"), ("8,000", "Life cycles"), ("2,500 W", "Backup output")],
+        "keyspecs": [("4.02 kWh", "Capacity"), ("16.08 kWh", "Expandable capacity"), ("4 × 1,000 W", "Max solar input"),
+                     ("2,500 VA", "Max output power"), ("800 VA", "On-grid AC output"), ("LFP · 8,000 cycles", "Battery chemistry"),
+                     ("10 years", "Warranty"), ("15 years", "Product lifespan"), ("IP66", "Waterproof & dustproof"),
+                     ("−20 to 55 °C", "Operating temperature"), ("520 × 199 × 384 mm", "Dimensions (L × W × H)"), ("Bluetooth, Wi-Fi", "Wireless connection")],
         "addons": ["hibattery-stack"],
     },
     {
@@ -90,6 +95,9 @@ PRODUCTS = [
                   ("Chemistry", "LFP, 8,000 cycles"), ("Enclosure", "IP66")],
         "install": ["Stacks onto the HiBattery Inverter", "Add modules any time"],
         "why": [("Grow when you need to", "Start with one, add more later."), ("Same footprint", "Stacks vertically.")],
+        "pills": [("4.02 kWh", "Per module"), ("16.08 kWh", "Max with Inverter"), ("8,000", "Life cycles"), ("IP66", "Waterproof")],
+        "keyspecs": [("4.02 kWh", "Capacity per module"), ("Up to 3", "Modules per HiBattery Inverter"), ("16.08 kWh", "Max total with the Inverter"),
+                     ("LFP · 8,000 cycles", "Battery chemistry"), ("IP66", "Waterproof & dustproof"), ("10 years", "Warranty")],
         "addons": ["hibattery-inverter"],
     },
 ]
