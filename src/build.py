@@ -226,6 +226,9 @@ def contact_links(sep=" · "):
     if SITE["email"]: out.append(f'<a href="mailto:{SITE["email"]}">{SITE["email"]}</a>')
     return sep.join(out)
 
+import hashlib
+ASSET_V = hashlib.md5((open(os.path.join(HERE, "assets", "styles.css"), "rb").read() + open(os.path.join(HERE, "assets", "site.js"), "rb").read() + open(os.path.join(HERE, "data.py"), "rb").read())).hexdigest()[:8]
+
 PAGES = []
 def page(fn, title, desc, body, active="", head_extra="", scripts=""):
     full = f"{SITE['brand']} — Hoymiles HiBattery home storage in the Philippines" if fn == "index.html" else f"{title} — {SITE['brand']}"
@@ -249,14 +252,14 @@ def page(fn, title, desc, body, active="", head_extra="", scripts=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">{head_extra}
+<link rel="stylesheet" href="styles.css?v={ASSET_V}">{head_extra}
 </head>
 <body>
 {header(active)}
 <main id="top">{body}
 </main>
 {footer()}
-{draft}{scripts}<script src="site.js" defer></script>
+{draft}{scripts}<script src="site.js?v={ASSET_V}" defer></script>
 </body>
 </html>
 '''
@@ -815,6 +818,8 @@ def main():
     if os.path.exists(OUT): shutil.rmtree(OUT)
     os.makedirs(OUT)
     shutil.copy(os.path.join(HERE, "assets", "styles.css"), OUT)
+    # Cloudflare Pages: browsers re-check every file, so updates show straight away
+    open(os.path.join(OUT, "_headers"), "w").write("/*\n  Cache-Control: no-cache\n")
     js = open(os.path.join(HERE, "assets", "site.js"), encoding="utf-8").read()
     js = js.replace("__ENDPOINT__", SITE.get("quote_endpoint", "") or "__ENDPOINT__").replace("__PHONE__", SITE["phones"][0] if SITE["phones"] else "")
     open(os.path.join(OUT, "site.js"), "w", encoding="utf-8").write(js)
