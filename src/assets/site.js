@@ -319,7 +319,7 @@
 
   // Filled in by build.py from data.py
   var SYSTEMS = window.HM_SYSTEMS || [];
-  var AC_BATT = window.HM_ACBATT || { slug:'hibattery-ac', name:'HiBattery AC Couple', price:125000, kwh:4.02 };
+  var AC_BATT = window.HM_ACBATT || { slug:'hibattery-inverter', name:'HiBattery Inverter', price:125000, kwh:4.02 };
 
   function pickPackage(dailyKwh) {
     // the smallest package whose panels cover the daily use; fall back to the largest

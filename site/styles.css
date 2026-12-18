@@ -559,7 +559,7 @@ body.hero-top .masthead{}
 /* ===========================================================
    v4 PROFESSIONAL OVERRIDES
    VOICE: calm, engineered, trustworthy — a serious energy company
-   IDEA: the restraint of hoymiles.com: photography carries emotion,
+   IDEA: the restraint of reference site: photography carries emotion,
          everything else is white space, one blue, precise type
    =========================================================== */
 :root{--header-h:72px;--navy:#0e1726;--blue:#1f3bb3;--blue-d:#172d8c;--grey:#f5f7fa;--card:linear-gradient(180deg,#ffffff 0%,#f4f6fb 55%,#e9edf7 100%)}
@@ -758,7 +758,7 @@ h1,h2,h3,h4{font-weight:600;letter-spacing:-.02em}
 .nextstep .btn:not(.btn--green){border-color:rgba(255,255,255,.6);color:#fff}
 .nextstep .btn:not(.btn--green):hover{background:#fff;color:var(--navy)}
 
-/* footer: light, like hoymiles.com */
+/* footer: light, like reference site */
 .footer{background:var(--grey);color:var(--text);border-top:1px solid var(--line)}
 .footer .wordmark{background:none;padding:0}
 .footer__tag{color:var(--navy);font-family:var(--head)}

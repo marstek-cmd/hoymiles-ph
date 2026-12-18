@@ -53,7 +53,6 @@ CATEGORIES = [
      "icon": "battery"},
 ]
 
-OFFICIAL = "https://www.hoymiles.com"
 
 PRODUCTS = [
     # ------------------------------ HIBATTERY -------------------------------
@@ -61,7 +60,7 @@ PRODUCTS = [
         "id": "hibattery-inverter", "cat": "hibattery", "name": "HiBattery Inverter", "featured": True,
         "model": "HiBattery Inverter", "tagline": "Plug-in storage with 4 kW of solar input.",
         "subtitle": "4.02 kWh plug-and-play micro storage, DC and AC coupled, expandable to 16 kWh.",
-        "price": 135000, "was": None,
+        "price": 125000, "was": None,
         "note": "Unit price. Add HiBattery (Stack) modules for more storage.",
         "lead": "An all-rounder that takes up to four panels directly, stores the energy, and switches to backup automatically when the grid fails.",
         "about": [
@@ -76,14 +75,13 @@ PRODUCTS = [
         "install": ["Plug-and-play", "Optional smart meter for zero-export control", "Indoor or outdoor"],
         "why": [("All-in-one micro", "Solar input and storage in one."), ("Grows to 16 kWh", "Stackable."),
                 ("Weatherproof", "IP66."), ("Smart", "App and local control.")],
-        "addons": ["hibattery-stack", "hibattery-ac"],
-        "datasheet": OFFICIAL + "/hibattery-4020-x.html",
+        "addons": ["hibattery-stack"],
     },
     {
         "id": "hibattery-stack", "cat": "hibattery", "name": "HiBattery (Stack)", "featured": True,
         "model": "HiBattery (Stack)", "tagline": "More storage, stacked on top.",
         "subtitle": "4.02 kWh stackable battery module for the HiBattery Inverter, up to 16.08 kWh in one stack.",
-        "price": 120000, "was": None, "note": "Unit price. Needs a HiBattery Inverter.",
+        "price": 115000, "was": None, "note": "Unit price. Needs a HiBattery Inverter.",
         "lead": "Need more evening power or longer backup? Stack HiBattery modules onto your HiBattery Inverter, now or later.",
         "about": ["Each module adds 4.02 kWh. Stack up to three on one HiBattery Inverter for 16.08 kWh in total.",
                   "Same LFP cells, IP66 casing and 10-year warranty as the HiBattery Inverter."],
@@ -93,41 +91,23 @@ PRODUCTS = [
         "install": ["Stacks onto the HiBattery Inverter", "Add modules any time"],
         "why": [("Grow when you need to", "Start with one, add more later."), ("Same footprint", "Stacks vertically.")],
         "addons": ["hibattery-inverter"],
-        "datasheet": OFFICIAL + "/hibattery-4020-x.html",
-    },
-    {
-        "id": "hibattery-ac", "cat": "hibattery", "name": "HiBattery AC Couple", "featured": True,
-        "model": "HiBattery AC Couple", "tagline": "Add storage to the solar you already have.",
-        "subtitle": "4.02 kWh AC-coupled plug-and-play storage for existing solar systems.",
-        "price": 125000, "was": None, "note": "Unit price.",
-        "lead": "Already have solar? HiBattery AC Couple plugs in beside it, stores the surplus you would otherwise export, and gives it back in the evening.",
-        "about": ["AC coupling means your existing panels and inverter stay exactly as they are. The battery charges from surplus and discharges at night or during outages.",
-                  "Same LFP cells, IP66 casing and stackable design as the HiBattery Inverter."],
-        "features": ["4.02 kWh LFP", "AC-coupled retrofit", "Works with existing grid-tie solar", "Stackable", "IP66"],
-        "specs": [("Capacity", "4.02 kWh"), ("Coupling", "AC"), ("Chemistry", "LFP"), ("Enclosure", "IP66")],
-        "install": ["Plugs in beside your existing system", "No changes to your panels"],
-        "why": [("Keep your solar", "No rewiring of panels."), ("Store surplus", "Use noon solar at night.")],
-        "addons": ["hibattery-inverter", "hibattery-stack"],
-        "datasheet": OFFICIAL + "/hibattery-4020-ac.html",
     },
 ]
 
 NEWS = [
     {"date": "2026-11-19", "title": "Hoymiles helps power a remote mountain school in Pangasinan",
-     "summary": "An off-grid solar system using Hoymiles equipment now supplies electricity to Kulangew Elementary School, a community that had gone without reliable power.",
-     "url": "https://www.plataformamedia.com/en/2026/11/19/hoymiles-brings-solar-power-to-remote-mountain-school-in-the-philippines-to-bridge-energy-gap/"},
+     "summary": "An off-grid solar system using Hoymiles equipment now supplies electricity to Kulangew Elementary School, a community that had gone without reliable power."},
     {"date": "2026-11-12", "title": "Hoymiles CEO Yang Bo named to TIME100 Climate 2026",
-     "summary": "TIME recognised Hoymiles' founder and CEO among the leaders driving climate action in business.",
-     "url": "https://www.hoymiles.com/company-event/hoymiles-ceo-bo-yang-named-to-time100-climate-2026.html"},
+     "summary": "TIME recognised Hoymiles' founder and CEO among the leaders driving climate action in business."},
 ]
 
 FAQ = [
-    ("What is the difference between the HiBattery Inverter and HiBattery?",
-     "The HiBattery Inverter takes solar panels directly (up to 4 kW) and stores the energy, so it suits homes without solar yet. HiBattery (Stack) modules add storage to it, and HiBattery AC Couple is AC-coupled storage that plugs in beside solar you already have."),
+    ("What is the difference between the HiBattery Inverter and HiBattery (Stack)?",
+     "The HiBattery Inverter is the main unit: solar panels plug into it directly (up to 4 kW) and it stores the energy. HiBattery (Stack) modules stack onto it to add more storage, up to 16.08 kWh in total."),
     ("Will my lights stay on during a brownout?",
      "Yes. HiBattery switches to backup automatically when the grid fails, so your essential loads keep running."),
     ("Can I add a battery to my existing solar?",
-     "Yes. HiBattery AC Couple is AC-coupled: it plugs in beside your existing system without touching your panels or inverter."),
+     "Yes. The HiBattery Inverter is both DC- and AC-coupled, so it can work beside a solar system you already have. Send us your system details and we will confirm the setup."),
     ("Can I add more storage later?",
      "Yes. Add HiBattery (Stack) modules to the HiBattery Inverter, up to 16.08 kWh in one stack."),
     ("Do you handle net metering with Meralco or my cooperative?",
@@ -152,7 +132,6 @@ IMAGES = {
     # product photo (both HiBattery products use the same shot)
     "hibattery-inverter": CDN + "202606/c9df205d86.png",
     "hibattery-stack":    CDN + "202606/c9df205d86.png",
-    "hibattery-ac":       CDN + "202606/c9df205d86.png",
     # lifestyle photography (hoymiles.com home page)
     "photo-family-home":   CDN + "202603/a0130b2aa6.jpg",
     "photo-solar-field":   CDN + "202606/c830d03f9c.jpg",
@@ -163,25 +142,24 @@ HERO = [
     {"id": "hibattery-inverter", "eyebrow": "Plug-in home battery", "photo": "photo-solar-field",
      "pillars": ["4.02 kWh, to 16 kWh", "4 kW solar input", "IP66"]},
 ]
-FEATURED = ["hibattery-inverter", "hibattery-stack", "hibattery-ac"]
+FEATURED = ["hibattery-inverter", "hibattery-stack"]
 
 # One-line spec shown under the name on product cards (hoymiles.com style).
 SPECLINE = {
     "hibattery-inverter": "4.02 kWh | DC & AC-Coupled | Plug-and-Play",
     "hibattery-stack": "4.02 kWh | Stackable | LFP",
-    "hibattery-ac": "4.02 kWh | AC-Coupled | Plug-and-Play",
 }
 
 # Savings calculator + home quick estimate: HiBattery set-ups it can recommend
 # (equipment price only; panels and installation are quoted separately).
 # kwp = solar the set-up can take (the HiBattery Inverter has 4 kW of solar input).
 SYSTEMS = [
-    {"slug": "hibattery-inverter", "name": "HiBattery Inverter (4.02 kWh)",                       "price": 135000,              "kwp": 4, "kwh": 4.02},
-    {"slug": "hibattery-inverter", "name": "HiBattery Inverter + 1 HiBattery (Stack) (8.04 kWh)",  "price": 135000 + 120000,     "kwp": 4, "kwh": 8.04},
-    {"slug": "hibattery-inverter", "name": "HiBattery Inverter + 2 HiBattery (Stack) (12.06 kWh)", "price": 135000 + 2 * 120000, "kwp": 4, "kwh": 12.06},
-    {"slug": "hibattery-inverter", "name": "HiBattery Inverter + 3 HiBattery (Stack) (16.08 kWh)", "price": 135000 + 3 * 120000, "kwp": 4, "kwh": 16.08},
+    {"slug": "hibattery-inverter", "name": "HiBattery Inverter (4.02 kWh)",                       "price": 125000,              "kwp": 4, "kwh": 4.02},
+    {"slug": "hibattery-inverter", "name": "HiBattery Inverter + 1 HiBattery (Stack) (8.04 kWh)",  "price": 125000 + 115000,     "kwp": 4, "kwh": 8.04},
+    {"slug": "hibattery-inverter", "name": "HiBattery Inverter + 2 HiBattery (Stack) (12.06 kWh)", "price": 125000 + 2 * 115000, "kwp": 4, "kwh": 12.06},
+    {"slug": "hibattery-inverter", "name": "HiBattery Inverter + 3 HiBattery (Stack) (16.08 kWh)", "price": 125000 + 3 * 115000, "kwp": 4, "kwh": 16.08},
 ]
-AC_BATTERY = "hibattery-ac"
+AC_BATTERY = "hibattery-inverter"   # what the calculator recommends for homes that already have solar
 
 # ------------------------------------------------------------------
 # YOUR OWN CREDENTIALS (homepage "Why buy from us" + numbers bar).

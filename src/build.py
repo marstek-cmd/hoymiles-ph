@@ -305,10 +305,10 @@ def build_home():
 
 <section class="sec sec--soft" id="prices">
   <div class="shell">
-    <div class="sec__head sec__head--row"><div><span class="eyebrow">Products &amp; prices</span><h2>Three products. Clear prices.</h2>
+    <div class="sec__head sec__head--row"><div><span class="eyebrow">Products &amp; prices</span><h2>Two products. Clear prices.</h2>
       <p class="lead">Unit prices in pesos. Panels and installation are quoted after a short call or site check.</p></div>
       <a class="btn" href="quote.html">Request a quote {CHEV}</a></div>
-    <div class="products products--three">{"".join(card(PROD[x]) for x in FEATURED)}</div>
+    <div class="products products--two">{"".join(card(PROD[x]) for x in FEATURED)}</div>
   </div>
 </section>
 
@@ -367,7 +367,7 @@ def news_card(n, pic=None):
     im = f'<div class="post__img"><img src="{img(pic)}" alt="" loading="lazy"></div>' if pic and img(pic) else ""
     return f'''
     <article class="post">{im}<div class="post__body"><h3>{E(n["title"])}</h3><p>{E(n["summary"])}</p>
-      <div class="post__foot"><time datetime="{n["date"]}">{d}</time><a class="link" href="{n["url"]}" target="_blank" rel="noopener">Read More {CHEV}</a></div></div></article>'''
+      <div class="post__foot"><time datetime="{n["date"]}">{d}</time></div></div></article>'''
 
 # ============================================================ CATALOGUE
 def build_categories():
@@ -405,7 +405,6 @@ def build_product(p):
     specs = "".join(f'<tr><th scope="row">{E(a)}</th><td>{E(b)}</td></tr>' for a, b in p["specs"])
     inst = "".join(f"<li>{E(x)}</li>" for x in p["install"])
     whys = "".join(f'<div class="feat">{SVG[FEAT_ICONS[(i + 3) % len(FEAT_ICONS)]]}<div><h3>{E(a)}</h3><p>{E(b)}</p></div></div>' for i, (a, b) in enumerate(p["why"]))
-    sheet = (f'<a class="ulink" href="{p["datasheet"]}" target="_blank" rel="noopener">Download Spec Sheet</a>' if p.get("datasheet") else "")
     addons = [PROD[a] for a in p.get("addons", []) if a in PROD]
     related = [x for x in in_cat(p["cat"]) if x["id"] != p["id"]][:4]
     u = img(p["id"])
@@ -432,7 +431,6 @@ def build_product(p):
       <div class="pdp__actions">
         <a class="btn btn--green" href="quote.html?product={p["id"]}">Request a quote {CHEV}</a>
         {f'<a class="btn" href="tel:{tel(SITE["phones"][0])}">Call {SITE["phones"][0]} {CHEV}</a>' if SITE["phones"] else f'<a class="btn" href="quote.html?topic=question">Ask a question {CHEV}</a>'}
-        {sheet}
       </div>
       <div class="share"><span>Share</span>
         <a href="https://www.facebook.com/sharer/sharer.php?u={url}" target="_blank" rel="noopener" aria-label="Share on Facebook">{SVG["fb"]}</a>
@@ -463,7 +461,7 @@ def build_product(p):
       <div class="specs-panel__img">{pic}</div>
       <div>
         <table class="spectable"><tbody><tr><th scope="row">Model</th><td>{E(p["model"])}</td></tr>{specs}</tbody></table>
-        <p class="sheet">{f'<a href="{p["datasheet"]}" target="_blank" rel="noopener">Full datasheet on hoymiles.com</a> · ' if p.get("datasheet") else ""}Specifications summarised from Hoymiles’ published data.</p>
+        <p class="sheet">Specifications summarised from Hoymiles’ published data. Ask us for the full spec sheet.</p>
       </div>
     </div>
   </div>
