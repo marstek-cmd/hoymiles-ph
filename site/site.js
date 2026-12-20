@@ -327,13 +327,11 @@
   var SYSTEMS = window.HM_SYSTEMS || [];
   var AC_BATT = window.HM_ACBATT || { slug:'hibattery-inverter', name:'HiBattery Inverter', price:125000, kwh:4.02 };
 
-  // Smallest setup whose battery can hold the evening share of what its panels make.
-  // (Every setup assumes the same ~4 kWp of panels, so a bigger battery only helps while there is surplus to store.)
-  function pickPackage(dailyKwh, sun) {
+  // Battery sized to the household's evening use (about 55% of the day), so bigger bills get more Stacks.
+  // The saving is still limited by what ~4 kWp of panels make; extra Stacks add evening and brownout cover.
+  function pickPackage(dailyKwh) {
     for (var i = 0; i < SYSTEMS.length; i++) {
-      var prod = SYSTEMS[i].kwp * (sun || 4.0) * WEATHER, day = Math.min(prod, dailyKwh * 0.45);
-      var need = Math.min(Math.max(0, prod - day), dailyKwh * 0.55);
-      if (SYSTEMS[i].kwh * 0.9 >= need) return SYSTEMS[i];
+      if (SYSTEMS[i].kwh * 0.9 >= dailyKwh * 0.55) return SYSTEMS[i];
     }
     return SYSTEMS[SYSTEMS.length - 1];
   }
@@ -419,7 +417,7 @@
       steps.push('That is ' + stored.toFixed(1) + ' kWh × ₱' + rate.toFixed(2) + ' × 30 days = ' + peso(saving) + ' a month.');
       caveat = 'This assumes you currently export surplus for little or no credit. On net metering with a fair export rate, the saving is smaller.';
     } else {
-      sys = pickPackage(dailyKwh, sun);
+      sys = pickPackage(dailyKwh);
       var prod2 = sys.kwp * sun * WEATHER;
       var day   = Math.min(prod2, dailyKwh * 0.45);
       var night = sys.kwh > 0 ? Math.min(Math.max(0, prod2 - day), sys.kwh * 0.9, dailyKwh * 0.55) : 0;
@@ -434,6 +432,9 @@
         steps.push('This set-up has no battery, so surplus is exported. We have not counted any net-metering credit.');
       }
       steps.push('That is ' + offset.toFixed(1) + ' kWh × ₱' + rate.toFixed(2) + ' × 30 days = ' + peso(saving) + ' a month.');
+      if (sys.kwh * 0.9 > Math.max(0, prod2 - day) + 0.5) {
+        steps.push('The battery is sized to your evening use, so it also keeps more of your home running in a brownout. One HiBattery Inverter takes up to 4 kW of panels, so the monthly saving tops out at about ' + peso(sys.kwp * sun * WEATHER * rate * 30) + '; the extra Stacks add backup, not more savings.');
+      }
       caveat = 'An estimate from an average bill, not a survey: real yield depends on roof direction, shading and your usage pattern. The price shown is the HiBattery equipment only; panels and installation are quoted separately, so payback is not shown.';
     }
 
@@ -587,10 +588,7 @@
     var bill = parseFloat(inp.value) || 0;
     if (bill < 500 || bill > 1000000 || !S.length) { out.textContent = 'Enter your bill to see an estimate.'; return; }
     var daily = bill / rate / 30, sys = S[S.length - 1];
-    for (var i = 0; i < S.length; i++) {
-      var p_ = S[i].kwp * sun, need = Math.min(Math.max(0, p_ - Math.min(p_, daily * 0.45)), daily * 0.55);
-      if (S[i].kwh * 0.9 >= need) { sys = S[i]; break; }
-    }
+    for (var i = 0; i < S.length; i++) { if (S[i].kwh * 0.9 >= daily * 0.55) { sys = S[i]; break; } }
     var prod = sys.kwp * sun, day = Math.min(prod, daily * 0.45);
     var night = Math.min(Math.max(0, prod - day), sys.kwh * 0.9, daily * 0.55);
     var save = Math.min((day + night) * rate * 30, bill * 0.85);
