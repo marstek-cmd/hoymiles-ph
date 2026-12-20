@@ -227,6 +227,12 @@
         if (!el.value.trim()) { fail(el, 'Please fill this in.'); first = first || el; }
       });
 
+      var ph = form.elements['phone'], digits = ph.value.replace(/\D/g, '');
+      if (ph.value.trim() && (digits.length < 7 || digits.length > 15 || /[^\d\s()+\-.]/.test(ph.value))) {
+        fail(ph, 'Please enter a number we can call, like 0917 123 4567.');
+        first = first || ph;
+      }
+
       var email = form.elements['email'];
       if (email.value.trim() && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())) {
         fail(email, 'That email address does not look right.');
@@ -321,21 +327,28 @@
   var SYSTEMS = window.HM_SYSTEMS || [];
   var AC_BATT = window.HM_ACBATT || { slug:'hibattery-inverter', name:'HiBattery Inverter', price:125000, kwh:4.02 };
 
-  function pickPackage(dailyKwh) {
-    // the smallest package whose panels cover the daily use; fall back to the largest
+  // Smallest setup whose battery can hold the evening share of what its panels make.
+  // (Every setup assumes the same ~4 kWp of panels, so a bigger battery only helps while there is surplus to store.)
+  function pickPackage(dailyKwh, sun) {
     for (var i = 0; i < SYSTEMS.length; i++) {
-      if (SYSTEMS[i].kwp * 4.0 * WEATHER >= dailyKwh * 0.9) return SYSTEMS[i];
+      var prod = SYSTEMS[i].kwp * (sun || 4.0) * WEATHER, day = Math.min(prod, dailyKwh * 0.45);
+      var need = Math.min(Math.max(0, prod - day), dailyKwh * 0.55);
+      if (SYSTEMS[i].kwh * 0.9 >= need) return SYSTEMS[i];
     }
     return SYSTEMS[SYSTEMS.length - 1];
   }
+  // Smallest real setup (Inverter + 0-3 Stack) whose usable energy covers the surplus.
   function recommendForSurplus(surplus) {
-    var units = Math.min(4, Math.max(1, Math.ceil(surplus / (AC_BATT.kwh * 0.9))));
-    return { slug: AC_BATT.slug, name: units === 1 ? AC_BATT.name : units + ' × ' + AC_BATT.name,
-             price: AC_BATT.price * units, kwh: AC_BATT.kwh * units, kwp: 0, units: units };
+    for (var i = 0; i < SYSTEMS.length; i++) {
+      if (SYSTEMS[i].kwh * 0.9 >= surplus) return { slug: SYSTEMS[i].slug, name: SYSTEMS[i].name, price: SYSTEMS[i].price, kwh: SYSTEMS[i].kwh, kwp: 0 };
+    }
+    var L = SYSTEMS[SYSTEMS.length - 1];
+    return { slug: L.slug, name: L.name, price: L.price, kwh: L.kwh, kwp: 0 };
   }
 
   function compute() {
-    var bill  = Math.max(0, parseFloat($('c-bill').value) || 0);
+    var bill  = parseFloat($('c-bill').value) || 0;
+    if (bill < 0 || bill > 1000000) bill = 0;   // treat impossible bills as empty
     var util  = $('c-utility').value;
     var rate  = util === 'custom' ? (parseFloat($('c-rate').value) || 0) : parseFloat(util);
     var setup = $('c-setup').value;
@@ -347,7 +360,13 @@
     $('c-kwprow').hidden  = !(setup === 'solar' || setup === 'both');
     $('c-batrow').hidden  = setup !== 'both';
 
-    if (!bill || !rate) return;
+    if (!bill || !rate) {   // nothing to work from: clear the old result instead of leaving it on screen
+      $('o-kwh').textContent = '—'; $('o-save').textContent = '—';
+      $('o-payback').textContent = '—'; $('o-payunit').textContent = '';
+      $('o-rec').innerHTML = '<p class="calc__label">Closest fit</p><p>Enter your average monthly bill' + (rate ? ' (up to ₱1,000,000)' : ' and your rate per kWh') + ' to see an estimate.</p>';
+      $('o-working').innerHTML = ''; $('o-caveat').textContent = '';
+      return;
+    }
 
     var monthlyKwh = bill / rate;
     var dailyKwh   = monthlyKwh / 30;
@@ -368,7 +387,7 @@
       steps.push('Your existing ' + ownBat + ' kWh battery already holds about ' + alreadyB.toFixed(1) +
                  ' kWh of that surplus for the evening.');
       if (headroom < 0.5) {
-        sys = recommendForSurplus(Math.max(surplusB, 1)); saving = 0;
+        sys = recommendForSurplus(0); saving = 0;
         steps.push('That leaves under half a kWh a day unstored, so more storage would have almost nothing left to catch.');
         caveat = 'Honest answer: on these numbers more storage will not lower your bill. It buys a longer run in a brownout. ' +
                  'If you want more savings from here, more panels are the lever, not more battery.';
@@ -390,7 +409,7 @@
     } else if (setup === 'solar') {
       var produced = kwp * sun * WEATHER;
       var surplus  = Math.max(0, produced - dailyKwh * 0.45);
-      sys = recommendForSurplus(surplus);
+      sys = recommendForSurplus(Math.min(surplus, dailyKwh * 0.55));
       var stored = Math.min(surplus, sys.kwh * 0.9, dailyKwh * 0.55);
       saving = stored * rate * 30;
       steps.push('Your ' + kwp + ' kWp array makes roughly ' + produced.toFixed(1) + ' kWh a day — ' + sun.toFixed(1) +
@@ -400,7 +419,7 @@
       steps.push('That is ' + stored.toFixed(1) + ' kWh × ₱' + rate.toFixed(2) + ' × 30 days = ' + peso(saving) + ' a month.');
       caveat = 'This assumes you currently export surplus for little or no credit. On net metering with a fair export rate, the saving is smaller.';
     } else {
-      sys = pickPackage(dailyKwh);
+      sys = pickPackage(dailyKwh, sun);
       var prod2 = sys.kwp * sun * WEATHER;
       var day   = Math.min(prod2, dailyKwh * 0.45);
       var night = sys.kwh > 0 ? Math.min(Math.max(0, prod2 - day), sys.kwh * 0.9, dailyKwh * 0.55) : 0;
@@ -566,9 +585,12 @@
   var peso = function (n) { return '₱' + Math.round(n).toLocaleString('en-PH'); };
   function run() {
     var bill = parseFloat(inp.value) || 0;
-    if (bill < 500 || !S.length) { out.textContent = 'Enter your bill to see an estimate.'; return; }
+    if (bill < 500 || bill > 1000000 || !S.length) { out.textContent = 'Enter your bill to see an estimate.'; return; }
     var daily = bill / rate / 30, sys = S[S.length - 1];
-    for (var i = 0; i < S.length; i++) { if (S[i].kwp * sun >= daily * 0.9) { sys = S[i]; break; } }
+    for (var i = 0; i < S.length; i++) {
+      var p_ = S[i].kwp * sun, need = Math.min(Math.max(0, p_ - Math.min(p_, daily * 0.45)), daily * 0.55);
+      if (S[i].kwh * 0.9 >= need) { sys = S[i]; break; }
+    }
     var prod = sys.kwp * sun, day = Math.min(prod, daily * 0.45);
     var night = Math.min(Math.max(0, prod - day), sys.kwh * 0.9, daily * 0.55);
     var save = Math.min((day + night) * rate * 30, bill * 0.85);

@@ -3,7 +3,7 @@
 Look and layout follow hoymiles.com; features follow marstekenergy.ph.
 Usage:  python3 build.py
 """
-import json, os, shutil, html
+import hashlib, json, os, shutil, html
 from datetime import date
 from urllib.parse import quote as q
 from data import SITE, CALC, CATEGORIES, PRODUCTS, NEWS, FAQ, IMAGES, HERO, FEATURED, SPECLINE, SYSTEMS, AC_BATTERY, SELLER
@@ -59,8 +59,12 @@ def img(key):
     url = IMAGES.get(key)
     exts = ([os.path.splitext(url)[1]] if url else []) + [".webp", ".png", ".jpg", ".svg"]
     for ext in exts:
-        if os.path.exists(os.path.join(HERE, "images", key + ext)): return f"images/{key}{ext}"
-    return url
+        f = os.path.join(HERE, "images", key + ext)
+        if os.path.exists(f):
+            v = hashlib.md5(open(f, "rb").read()).hexdigest()[:8]   # new file -> new address, so no stale copies
+            return f"images/{key}{ext}?v={v}"
+    # Never fall back to another website's copy: those hosts block or remove images.
+    raise SystemExit(f"Missing image file for '{key}' in src/images. Add it there; the site only uses its own files.")
 
 def spec_line(p):
     if p["id"] in SPECLINE: return SPECLINE[p["id"]]
@@ -529,7 +533,7 @@ def build_product(p):
 {nextstep()}'''
     ld = {"@context": "https://schema.org", "@type": "Product", "name": "Hoymiles " + p["name"], "brand": {"@type": "Brand", "name": "Hoymiles"},
           "model": p["model"], "description": p["subtitle"]}
-    if u: ld["image"] = u
+    if u: ld["image"] = u if u.startswith("http") else SITE["url"] + "/" + u
     if p.get("price"):
         ld["offers"] = {"@type": "Offer", "priceCurrency": "PHP", "price": p["price"], "availability": "https://schema.org/InStock",
                         "seller": {"@type": "Organization", "name": brand_name()}}
