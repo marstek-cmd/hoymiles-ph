@@ -329,15 +329,21 @@
 
   // One set = 1 HiBattery Inverter (+ Stacks) with ~4 kWp of panels. A home that uses more than one set's
   // panels can make gets several full sets, so the saving grows with the bill (max 10 sets; bigger homes: ask us).
+  // One set = 1 HiBattery Inverter (its own 4.02 kWh battery + up to ~4 kWp of panels), plus up to 3 Stacks.
+  // Sets: enough panels for the home's daily use (max 10). Storage: enough 4.02 kWh units for the evening share
+  // of the whole home's use (about 55%). Both only ever go up as the bill goes up.
   function planSets(S, dailyKwh, kwhPerKwp) {
-    var perSetProd = S[0].kwp * kwhPerKwp;
-    var k = Math.max(1, Math.min(10, Math.ceil(dailyKwh / perSetProd)));
-    var share = dailyKwh / k, sys = S[S.length - 1];
-    for (var i = 0; i < S.length; i++) { if (S[i].kwh * 0.9 >= share * 0.55) { sys = S[i]; break; } }
-    var day = Math.min(perSetProd, share * 0.45);
-    var night = Math.min(Math.max(0, perSetProd - day), sys.kwh * 0.9, share * 0.55);
-    return { k: k, sys: sys, prod: perSetProd * k, day: day * k, night: night * k, more: Math.ceil(dailyKwh / perSetProd) > 10,
-             name: k > 1 ? k + ' sets of ' + sys.name : sys.name, price: sys.price * k, kwp: sys.kwp * k, slug: sys.slug };
+    var UNIT = 4.02, perSetProd = S[0].kwp * kwhPerKwp;
+    var need = Math.ceil(dailyKwh / perSetProd);
+    var k = Math.max(1, Math.min(10, need));
+    var units = Math.min(4 * k, Math.max(k, Math.ceil(dailyKwh * 0.55 / (UNIT * 0.9) - 1e-9)));
+    var stk = units - k, kwh = Math.round(units * UNIT * 100) / 100;
+    var prod = perSetProd * k, day = Math.min(prod, dailyKwh * 0.45);
+    var night = Math.min(Math.max(0, prod - day), kwh * 0.9, dailyKwh * 0.55);
+    var price = k * S[0].price + stk * (S[1].price - S[0].price);
+    return { k: k, stk: stk, prod: prod, day: day, night: night, more: need > 10, kwhTotal: kwh,
+             name: k + ' HiBattery Inverter' + (stk > 0 ? ' + ' + stk + ' HiBattery (Stack)' : ''),
+             price: price, kwp: S[0].kwp * k, slug: S[0].slug, sys: S[0] };
   }
   // Battery sized to the household's evening use (about 55% of the day), so bigger bills get more Stacks.
   // The saving is still limited by what ~4 kWp of panels make; extra Stacks add evening and brownout cover.
@@ -350,10 +356,12 @@
   // Smallest real setup (Inverter + 0-3 Stack) whose usable energy covers the surplus.
   function recommendForSurplus(surplus) {
     for (var i = 0; i < SYSTEMS.length; i++) {
-      if (SYSTEMS[i].kwh * 0.9 >= surplus) return { slug: SYSTEMS[i].slug, name: SYSTEMS[i].name, price: SYSTEMS[i].price, kwh: SYSTEMS[i].kwh, kwp: 0 };
+      if (SYSTEMS[i].kwh * 0.9 >= surplus) return { slug: SYSTEMS[i].slug, name: plainName(i), price: SYSTEMS[i].price, kwh: SYSTEMS[i].kwh, kwp: 0 };
     }
     var L = SYSTEMS[SYSTEMS.length - 1];
-    return { slug: L.slug, name: L.name, price: L.price, kwh: L.kwh, kwp: 0 };
+    return { slug: L.slug, name: plainName(SYSTEMS.length - 1), price: L.price, kwh: L.kwh, kwp: 0 };
+  }
+  function plainName(i) { return '1 HiBattery Inverter' + (i > 0 ? ' + ' + i + ' HiBattery (Stack)' : '');
   }
 
   function compute() {
@@ -412,7 +420,7 @@
                  'existing inverters, but a site visit confirms it.';
       }
     } else if (setup === 'battery') {
-      sys = SYSTEMS[0]; saving = 0;
+      sys = { slug: SYSTEMS[0].slug, name: plainName(0), price: SYSTEMS[0].price, kwh: SYSTEMS[0].kwh, kwp: 0 }; saving = 0;
       steps.push('You already have storage, but with no panels and a flat residential tariff there is no cheap window to charge it from.');
       steps.push('Adding panels is what turns that battery into bill savings, so the closest fit is a HiBattery Inverter paired with panels.');
       caveat = 'Honest answer: panels are the missing piece here, not more storage.';
@@ -430,12 +438,12 @@
       caveat = 'This assumes you currently export surplus for little or no credit. On net metering with a fair export rate, the saving is smaller.';
     } else {
       var plan = planSets(SYSTEMS, dailyKwh, sun * WEATHER);
-      sys = { slug: plan.slug, name: plan.name, price: plan.price, kwp: plan.kwp, kwh: plan.sys.kwh * plan.k };
+      sys = { slug: plan.slug, name: plan.name, price: plan.price, kwp: plan.kwp, kwh: plan.kwhTotal };
       var prod2 = plan.prod, day = plan.day, night = plan.night;
       var offset = day + night;
       saving = offset * rate * 30;
       if (plan.k > 1) steps.push('One HiBattery Inverter takes up to about ' + plan.sys.kwp + ' kWp of panels. Your home uses more than one set can make, so this estimate uses ' +
-                 plan.k + ' sets, each a ' + plan.sys.name + '.' + (plan.more ? ' A home this size may need more than 10 sets; we design it with you.' : ''));
+                 plan.k + ' of them.' + (plan.more ? ' A home this size may need more than 10 sets; we design it with you.' : ''));
       steps.push((plan.k > 1 ? 'Together they are' : 'A ' + sys.name + ' is typically') + ' paired with about ' + sys.kwp + ' kWp of panels (quoted separately), making roughly ' + prod2.toFixed(1) +
                  ' kWh a day — ' + sun.toFixed(1) + ' kWh per kWp, less 15% for cloud cover and seasonal variation.');
       steps.push('About 45% of your use is in daylight, so ' + day.toFixed(1) + ' kWh a day comes straight off the roof.');
@@ -463,6 +471,7 @@
     $('o-rec').innerHTML =
       '<p class="calc__label">Closest fit</p>' +
       '<h2>' + sys.name + ' — ' + peso(sys.price) + (setup === 'none' || setup === 'battery' ? ' <small>equipment only</small>' : '') + '</h2>' +
+      (setup === 'none' ? '<p>' + (Math.round(sys.kwh * 100) / 100) + ' kWh of storage and ' + sys.kwp + ' kW of solar. Each HiBattery Inverter has its own 4.02 kWh battery and takes 4 kW of panels.</p>' : '') +
       '<p>Based on ' + dailyKwh.toFixed(1) + ' kWh a day' + (setup === 'solar' ? ' and your existing array.' : '.') + '</p>' +
       '<a class="btn btn--green" href="' + sys.slug + '.html">See the ' + (sys.slug === AC_BATT.slug ? AC_BATT.name : 'HiBattery Inverter') + '</a> ' +
       '<a class="btn" href="quote.html?product=' + sys.slug + '">Request a quote</a>';
@@ -593,15 +602,21 @@
 (function () {
   // One set = 1 HiBattery Inverter (+ Stacks) with ~4 kWp of panels. A home that uses more than one set's
   // panels can make gets several full sets, so the saving grows with the bill (max 10 sets; bigger homes: ask us).
+  // One set = 1 HiBattery Inverter (its own 4.02 kWh battery + up to ~4 kWp of panels), plus up to 3 Stacks.
+  // Sets: enough panels for the home's daily use (max 10). Storage: enough 4.02 kWh units for the evening share
+  // of the whole home's use (about 55%). Both only ever go up as the bill goes up.
   function planSets(S, dailyKwh, kwhPerKwp) {
-    var perSetProd = S[0].kwp * kwhPerKwp;
-    var k = Math.max(1, Math.min(10, Math.ceil(dailyKwh / perSetProd)));
-    var share = dailyKwh / k, sys = S[S.length - 1];
-    for (var i = 0; i < S.length; i++) { if (S[i].kwh * 0.9 >= share * 0.55) { sys = S[i]; break; } }
-    var day = Math.min(perSetProd, share * 0.45);
-    var night = Math.min(Math.max(0, perSetProd - day), sys.kwh * 0.9, share * 0.55);
-    return { k: k, sys: sys, prod: perSetProd * k, day: day * k, night: night * k, more: Math.ceil(dailyKwh / perSetProd) > 10,
-             name: k > 1 ? k + ' sets of ' + sys.name : sys.name, price: sys.price * k, kwp: sys.kwp * k, slug: sys.slug };
+    var UNIT = 4.02, perSetProd = S[0].kwp * kwhPerKwp;
+    var need = Math.ceil(dailyKwh / perSetProd);
+    var k = Math.max(1, Math.min(10, need));
+    var units = Math.min(4 * k, Math.max(k, Math.ceil(dailyKwh * 0.55 / (UNIT * 0.9) - 1e-9)));
+    var stk = units - k, kwh = Math.round(units * UNIT * 100) / 100;
+    var prod = perSetProd * k, day = Math.min(prod, dailyKwh * 0.45);
+    var night = Math.min(Math.max(0, prod - day), kwh * 0.9, dailyKwh * 0.55);
+    var price = k * S[0].price + stk * (S[1].price - S[0].price);
+    return { k: k, stk: stk, prod: prod, day: day, night: night, more: need > 10, kwhTotal: kwh,
+             name: k + ' HiBattery Inverter' + (stk > 0 ? ' + ' + stk + ' HiBattery (Stack)' : ''),
+             price: price, kwp: S[0].kwp * k, slug: S[0].slug, sys: S[0] };
   }
 
   var inp = document.getElementById('q-bill');
@@ -615,9 +630,10 @@
     var daily = bill / rate / 30, plan = planSets(S, daily, sun);
     var save = Math.min((plan.day + plan.night) * rate * 30, bill * 0.85);
     var full = 'savings-calculator.html?bill=' + Math.round(bill);
-    out.innerHTML = 'About <strong>' + peso(save) + '</strong> a month off your bill with about ' + plan.kwp + ' kWp of solar and ' +
-      (plan.k > 1 ? plan.k + ' sets of <a class="ulink" href="' + plan.slug + '.html">' + plan.sys.name + '</a>' : 'a <a class="ulink" href="' + plan.slug + '.html">' + plan.sys.name + '</a>') +
-      ' (' + peso(plan.price) + ' equipment).' + (plan.more ? ' A home this size may need more; we design it with you.' : '') + ' <a class="ulink" href="' + full + '">See the full calculator</a> for how this is worked out and to change the assumptions.';
+    out.innerHTML = 'About <strong>' + peso(save) + '</strong> a month off your bill.<br>' +
+      'Recommended: <a class="ulink" href="' + plan.slug + '.html">' + plan.name + '</a> · ' + plan.kwhTotal + ' kWh storage · ' + plan.kwp + ' kW solar · ' + peso(plan.price) + '.' +
+      (plan.more ? ' A home this size may need more; we design it with you.' : '') +
+      ' <a class="ulink" href="' + full + '">See the full calculator</a> for the details.';
     go.href = full;
   }
   inp.addEventListener('input', run); run();

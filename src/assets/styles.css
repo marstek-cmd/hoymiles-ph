@@ -318,6 +318,7 @@ body.hero-top .masthead{}
 @media (max-width:560px){.feats{grid-template-columns:1fr}}
 .feats--4{grid-template-columns:repeat(4,1fr)}
 @media (max-width:1000px){.feats--4{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.feats--4{grid-template-columns:1fr}}
 .feat{display:flex;gap:.9rem;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1.2rem 1.3rem;align-items:flex-start}
 .feat svg{flex:none;width:40px;height:40px;padding:9px;border-radius:12px;background:var(--sun-l);fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .feat h3{font-size:1rem;margin-bottom:.2rem}
