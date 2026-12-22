@@ -366,7 +366,7 @@ def build_home():
   </div>
 </section>
 {nextstep("Talk to a solar specialist", "Send your bill and what you want to keep running. We will recommend a system and quote it, installation included.")}'''
-    js = (f'<script>window.HM_SYSTEMS={json.dumps(systems)};window.HM_RATE={CALC["meralco_rate"]};window.HM_SUN={CALC["sun_hours"]};</script>\n')
+    js = (f'<script>window.HM_SYSTEMS={json.dumps(systems)};window.HM_RATE={CALC["meralco_rate"]};window.HM_SUN={CALC["sun_hours"]};window.HM_COST={json.dumps({"panel_w": CALC["panel_w"], "panel_price": CALC["panel_price"], "install": CALC["install"]})};</script>\n')
     page("index.html", "Home", "Hoymiles HiBattery plug-in storage, supplied and installed in the Philippines.", body, scripts=js)
 
 def news_card(n, pic=None):
@@ -544,8 +544,10 @@ def build_savings():
     c = CALC
     systems = SYSTEMS
     ac = PROD[AC_BATTERY]
+    cost = f'window.HM_COST={json.dumps({"panel_w": CALC["panel_w"], "panel_price": CALC["panel_price"], "install": CALC["install"]})};'
     js = (f'<script>window.HM_SYSTEMS={json.dumps(systems)};'
-          f'window.HM_ACBATT={json.dumps({"slug": ac["id"], "name": ac["name"], "price": ac["price"], "kwh": 4.02})};</script>\n')
+          f'window.HM_ACBATT={json.dumps({"slug": ac["id"], "name": ac["name"], "price": ac["price"], "kwh": 4.02})};'
+          f'{cost}</script>\n')
     body = banner("What could solar take off your bill?",
                   "Enter your average monthly bill. Everything is worked out in your browser — nothing is uploaded, nothing is sent to us, and every assumption is shown and editable.",
                   (None, "Savings calculator")) + f'''

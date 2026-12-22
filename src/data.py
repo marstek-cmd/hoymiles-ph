@@ -45,6 +45,9 @@ CALC = {
     "meralco_label": "November 2026",
     "sun_hours": 4.0,              # kWh per kWp per day after losses
     "export_rate": 6.00,           # PHP/kWh credited for exported energy (net-metering, approx.)
+    "panel_w": 500,                # solar panel size used in the calculator (W)
+    "panel_price": 5000,           # PHP per 500 W panel
+    "install": 100000,             # PHP, standard installation per home
 }
 
 CATEGORIES = [
@@ -159,7 +162,7 @@ SPECLINE = {
 }
 
 # Savings calculator + home quick estimate: HiBattery set-ups it can recommend
-# (equipment price only; panels and installation are quoted separately).
+# (equipment price only; the calculator adds panels and installation from CALC).
 # kwp = solar the set-up can take (the HiBattery Inverter has 4 kW of solar input).
 SYSTEMS = [
     {"slug": "hibattery-inverter", "name": "HiBattery Inverter (4.02 kWh)",                       "price": 125000,              "kwp": 4, "kwh": 4.02},
