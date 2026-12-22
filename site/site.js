@@ -650,11 +650,11 @@
     var daily = bill / rate / 30, plan = planSets(S, daily, sun);
     var save = Math.min((plan.day + plan.night) * rate * 30, bill * 0.85);
     var full = 'savings-calculator.html?bill=' + Math.round(bill);
-    out.innerHTML = 'About <strong>' + peso(save) + '</strong> a month off your bill.<br>' +
-      'Recommended: <a class="ulink" href="' + plan.slug + '.html">' + plan.name + '</a> + ' + plan.panels + ' solar panels · ' + plan.kwhTotal + ' kWh storage · ' + plan.kwp + ' kW solar.<br>' +
-      'Total <strong>' + peso(plan.total) + '</strong>, including panels and standard installation.' +
-      (plan.more ? ' A home this size may need more; we design it with you.' : '') +
-      ' <a class="ulink" href="' + full + '">See the full calculator</a> for the details.';
+    out.innerHTML = '<p class="qe__save">About <strong>' + peso(save) + '</strong> a month off your bill</p>' +
+      '<p class="qe__sys">Recommended: <a class="ulink" href="' + plan.slug + '.html">' + plan.name + '</a> + ' + plan.panels + ' solar panels</p>' +
+      '<p class="qe__total">Total <strong>' + peso(plan.total) + '</strong> with installation</p>' +
+      '<p class="qe__note">' + (plan.more ? 'A home this size may need more; we design it with you. ' : '') +
+      '<a class="ulink" href="' + full + '">See the full calculator</a> for the breakdown.</p>';
     go.href = full;
   }
   inp.addEventListener('input', run); run();

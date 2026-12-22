@@ -333,7 +333,7 @@ def build_home():
           <div class="quick__field"><span>₱</span><input id="q-bill" type="number" inputmode="numeric" min="0" step="500" value="8000" aria-label="Monthly bill in pesos"></div>
           <a class="btn btn--sun" id="q-go" href="savings-calculator.html">Full calculator {CHEV}</a>
         </div>
-        <p class="quick__out" id="q-out" aria-live="polite"></p>
+        <div class="quick__out" id="q-out" aria-live="polite"></div>
       </form>
     </div>
   </div>

@@ -166,6 +166,11 @@ body.hero-top .masthead{}
 .quick__field input:focus{outline:none}
 .quick__out{margin:.9rem 0 0;font-size:1rem;color:var(--text);min-height:1.5em}
 .quick__out strong{font-family:var(--head);font-size:1.3rem;color:var(--leaf)}
+.quick__out p{margin:0;line-height:1.45}
+.qe__save{font-size:1.05rem}
+.qe__sys{margin-top:.6rem!important;color:var(--ink)}
+.qe__total{margin-top:.6rem!important;color:var(--ink)}
+.qe__note{margin-top:.6rem!important;font-size:.9rem;color:var(--muted)}
 .hero2__trust{display:flex;flex-wrap:wrap;gap:1.2rem;margin-top:1.4rem;font-size:.95rem;color:var(--text)}
 .hero2__trust span{display:inline-flex;align-items:center;gap:.4rem}
 .hero2__trust svg{width:18px;height:18px;fill:none;stroke:var(--leaf);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
